@@ -1,0 +1,80 @@
+# Chương 16 · Tracking Outages (Theo dõi sự cố ngừng dịch vụ)
+
+> Bản dịch tiếng Việt sách **"Site Reliability Engineering"** (Google, O'Reilly 2016). Dịch **đầy đủ, không lược bỏ** (đã qua verify đối chiếu); giữ nguyên thuật ngữ kỹ thuật/SRE tiếng Anh (outage, incident, Outalator, tagging, escalation), kèm giải thích _in nghiêng_ ở chỗ cần ngữ cảnh. Dùng cho mục đích học cá nhân.
+
+
+
+_Tác giả: Gabe Krabbe_
+_Biên tập: Lisa Carey_
+
+Việc cải thiện độ tin cậy (reliability) theo thời gian chỉ khả thi nếu bạn xuất phát từ một mốc cơ sở (baseline) đã biết và có thể theo dõi tiến độ. "Outalator" — công cụ theo dõi sự cố ngừng dịch vụ (outage tracker) của chúng tôi — là một trong những công cụ chúng tôi dùng để làm chính việc đó. Outalator là một hệ thống tiếp nhận một cách thụ động (passively) tất cả các alert (cảnh báo) do các hệ thống monitoring (giám sát) của chúng tôi gửi đến, và cho phép chúng tôi chú thích (annotate), gom nhóm (group) và phân tích dữ liệu này.
+
+Việc học hỏi một cách có hệ thống từ các vấn đề trong quá khứ là điều thiết yếu để quản lý dịch vụ một cách hiệu quả. Postmortem (xem Chương 15) cung cấp thông tin chi tiết cho từng outage riêng lẻ, nhưng chúng chỉ là một phần của câu trả lời. Postmortem chỉ được viết cho những incident (sự cố) có tác động lớn, nên các vấn đề tuy có tác động nhỏ khi xét riêng lẻ nhưng lại thường xuyên và lan rộng thì không nằm trong phạm vi của chúng. Tương tự, postmortem có xu hướng mang lại những hiểu biết hữu ích để cải thiện một dịch vụ hoặc một nhóm dịch vụ đơn lẻ, nhưng có thể bỏ lỡ những cơ hội mà trong từng trường hợp riêng lẻ chỉ có tác dụng nhỏ, hoặc những cơ hội có tỷ lệ chi phí/lợi ích kém nhưng lại có tác động theo chiều ngang (horizontal impact) lớn.¹
+
+Chúng tôi cũng có thể thu được thông tin hữu ích từ những câu hỏi như: "Mỗi ca on-call (trực sự cố), team này nhận được bao nhiêu alert?", "Tỷ lệ giữa alert cần hành động (actionable) và alert không cần hành động (nonactionable) trong quý vừa qua là bao nhiêu?", hay thậm chí đơn giản là "Trong số các dịch vụ mà team này quản lý, dịch vụ nào tạo ra nhiều toil (việc lặp đi lặp lại, thủ công, không tạo giá trị lâu dài) nhất?".
+
+> _**Giải thích:** Hãy hình dung postmortem giống như bản tường trình điều tra một vụ tai nạn giao thông nghiêm trọng — viết rất kỹ cho từng vụ lớn. Nhưng nếu mỗi ngày có hàng trăm vụ va quệt nhỏ ở cùng một ngã tư, bạn sẽ không viết tường trình cho từng vụ; thay vào đó bạn cần một cuốn sổ thống kê tổng hợp để nhận ra "à, cái ngã tư này có vấn đề". Outalator chính là cuốn sổ thống kê đó cho các sự cố vận hành._
+
+## Escalator
+
+Tại Google, mọi thông báo alert dành cho SRE đều dùng chung một hệ thống nhân bản (replicated) trung tâm, hệ thống này theo dõi xem đã có người nào xác nhận đã nhận được thông báo hay chưa. Nếu sau một khoảng thời gian được cấu hình mà không nhận được xác nhận (acknowledgment), hệ thống sẽ leo thang (escalate) lên (các) đích đến tiếp theo đã được cấu hình — ví dụ, từ người on-call chính (primary) sang người on-call dự phòng (secondary). Hệ thống này, có tên "The Escalator", ban đầu được thiết kế như một công cụ phần lớn trong suốt (transparent), nó nhận các bản sao của những email được gửi tới các alias on-call (địa chỉ email nhóm dùng cho việc trực). Chức năng này cho phép Escalator dễ dàng tích hợp với các quy trình làm việc (workflow) hiện có mà không đòi hỏi bất kỳ thay đổi nào trong hành vi người dùng (hay, vào thời điểm đó, trong hành vi của hệ thống monitoring).
+
+## Outalator
+
+Noi gương Escalator, nơi chúng tôi đã bổ sung các tính năng hữu ích vào hạ tầng (infrastructure) sẵn có, chúng tôi đã tạo ra một hệ thống xử lý không chỉ từng thông báo leo thang riêng lẻ, mà còn xử lý ở tầng trừu tượng (abstraction) tiếp theo: các outage.
+
+Outalator cho phép người dùng xem một danh sách các thông báo được xen kẽ theo thời gian (time-interleaved) của nhiều hàng đợi (queue) cùng một lúc, thay vì bắt người dùng phải tự chuyển qua lại giữa các queue một cách thủ công. Hình 16-1 cho thấy nhiều queue khi chúng hiển thị trong chế độ xem queue (queue view) của Outalator. Chức năng này tiện lợi vì thường thì một team SRE đơn lẻ là đầu mối liên hệ chính (primary point of contact) cho các dịch vụ có những đích leo thang dự phòng (secondary escalation target) khác nhau — thường là các team phát triển (developer team).
+
+_(Hình 16-1: Chế độ xem queue của Outalator)_
+
+Outalator lưu một bản sao của thông báo gốc và cho phép chú thích (annotate) các incident. Để tiện lợi, nó cũng âm thầm tiếp nhận và lưu lại một bản sao của mọi email trả lời. Vì một số email phản hồi tiếp theo (follow-up) ít hữu ích hơn những email khác (ví dụ, một email reply-all được gửi với mục đích duy nhất là thêm người nhận vào danh sách cc), nên các annotation có thể được đánh dấu là "important" (quan trọng). Nếu một annotation là important, các phần khác của tin nhắn sẽ được thu gọn lại (collapse) trong giao diện nhằm giảm bớt sự lộn xộn. Tổng hợp lại, điều này cung cấp nhiều ngữ cảnh (context) hơn khi tham chiếu đến một incident so với một chuỗi email có thể bị phân mảnh (fragmented).
+
+Nhiều thông báo leo thang ("alert") có thể được kết hợp thành một thực thể duy nhất ("incident") trong Outalator. Những thông báo này có thể liên quan đến cùng một incident đơn lẻ, có thể là những sự kiện có thể kiểm toán (auditable event) không liên quan và không đáng chú ý — chẳng hạn việc truy cập cơ sở dữ liệu với quyền đặc lợi (privileged database access) — hoặc có thể là những lỗi monitoring giả (spurious monitoring failure). Chức năng gom nhóm này, được minh họa trong Hình 16-2, làm gọn các màn hình tổng quan và cho phép phân tích riêng biệt giữa "incident mỗi ngày" với "alert mỗi ngày".
+
+_(Hình 16-2: Chế độ xem một incident trong Outalator)_
+
+## Tự xây dựng Outalator của riêng bạn (Building Your Own Outalator)
+
+Nhiều tổ chức sử dụng các hệ thống nhắn tin (messaging system) như Slack, Hipchat, hay thậm chí IRC để liên lạc nội bộ và/hoặc cập nhật các bảng điều khiển trạng thái (status dashboard). Những hệ thống này là những nơi tuyệt vời để móc nối (hook into) với một hệ thống kiểu như Outalator.
+
+### Aggregation (Tổng hợp)
+
+Một sự kiện đơn lẻ có thể, và thường sẽ, kích hoạt nhiều alert. Ví dụ, sự cố mạng (network failure) gây ra timeout và khiến các dịch vụ backend không truy cập được đối với tất cả mọi người, nên mọi team bị ảnh hưởng đều nhận được alert của riêng họ, bao gồm cả những đội sở hữu các dịch vụ backend; trong khi đó, trung tâm vận hành mạng (network operations center) cũng sẽ rền vang còi báo động của riêng họ. Tuy nhiên, ngay cả những vấn đề nhỏ hơn chỉ ảnh hưởng đến một dịch vụ đơn lẻ cũng có thể kích hoạt nhiều alert do nhiều điều kiện lỗi (error condition) được chẩn đoán cùng lúc. Mặc dù việc cố gắng giảm thiểu số lượng alert do một sự kiện đơn lẻ kích hoạt là đáng làm, nhưng việc kích hoạt nhiều alert là không thể tránh khỏi trong hầu hết các phép tính cân bằng (trade-off) giữa false positive (báo động giả) và false negative (bỏ sót báo động).
+
+Khả năng gom nhiều alert lại với nhau thành một incident duy nhất là yếu tố then chốt để xử lý sự trùng lặp này. Việc gửi một email nói rằng "cái này cũng là cùng một chuyện với cái kia thôi; chúng là triệu chứng của cùng một incident" có hiệu quả với một alert cụ thể: nó có thể ngăn việc lặp lại công sức debug hoặc tránh hoảng loạn. Nhưng gửi một email cho mỗi alert không phải là một giải pháp thực tế hay có khả năng mở rộng (scalable) để xử lý các alert trùng lặp trong nội bộ một team, chứ chưa nói đến giữa các team với nhau hay qua những khoảng thời gian dài hơn.
+
+---
+
+¹ Ví dụ, có thể phải tốn rất nhiều công sức kỹ thuật để thực hiện một thay đổi cụ thể nào đó trên Bigtable mà chỉ đem lại tác dụng giảm thiểu nhỏ cho một outage duy nhất. Tuy nhiên, nếu chính biện pháp giảm thiểu đó có thể áp dụng được cho nhiều sự kiện, thì công sức kỹ thuật bỏ ra rất có thể là xứng đáng.
+
+
+### Gắn tag (Tagging)
+
+Tất nhiên, không phải mọi alerting event (sự kiện cảnh báo) đều là một incident (sự cố). Có những false-positive alert (cảnh báo dương tính giả) xảy ra, cũng như các test event (sự kiện thử nghiệm) hoặc những email gửi nhầm địa chỉ do con người tạo ra. Bản thân Outalator không phân biệt giữa các sự kiện này, nhưng nó cho phép gắn tag (gắn nhãn) có mục đích tổng quát để thêm metadata (siêu dữ liệu) vào các notification (thông báo), ở bất kỳ cấp độ nào. Các tag chủ yếu là dạng tự do, là những "từ" đơn lẻ. Tuy nhiên, dấu hai chấm được diễn giải như là dấu phân tách ngữ nghĩa, điều này khuyến khích một cách tinh tế việc sử dụng các namespace (không gian tên) phân cấp và cho phép một số xử lý tự động. Việc tạo namespace này được hỗ trợ bởi các tiền tố tag gợi ý, chủ yếu là "cause" (nguyên nhân) và "action" (hành động), nhưng danh sách này tùy thuộc vào từng team và được sinh ra dựa trên lịch sử sử dụng. Ví dụ, "cause:network" có thể là đủ thông tin đối với một số team, trong khi một team khác có thể chọn các tag cụ thể hơn, chẳng hạn như "cause:network:switch" so với "cause:network:cable". Một số team có thể thường xuyên dùng các tag kiểu "customer:132456", nên "customer" sẽ được gợi ý cho những team đó, nhưng không gợi ý cho các team khác.
+
+Các tag có thể được parse (phân tích cú pháp) và biến thành một liên kết thuận tiện ("bug:76543" liên kết tới hệ thống theo dõi bug). Các tag khác chỉ đơn giản là một từ đơn ("bogus" được dùng rộng rãi cho các false positive). Tất nhiên, một số tag là lỗi đánh máy ("cause:netwrok") và một số tag thì không đặc biệt hữu ích lắm ("problem-went-away" — vấn đề tự biến mất), nhưng việc tránh dùng một danh sách định trước và cho phép các team tự tìm ra sở thích cùng tiêu chuẩn riêng của họ sẽ tạo ra một công cụ hữu ích hơn và dữ liệu tốt hơn. Nhìn chung, các tag đã là một công cụ mạnh mẽ một cách đáng kinh ngạc để các team có được và cung cấp một cái nhìn tổng quan về các điểm gây đau đớn (pain point) của một dịch vụ nhất định, ngay cả khi không có nhiều, hoặc thậm chí không có bất kỳ, phân tích chính thức nào. Tầm thường như việc gắn tag trông có vẻ, nó có lẽ là một trong những tính năng độc đáo hữu ích nhất của Outalator.
+
+### Phân tích (Analysis)
+
+Tất nhiên, SRE làm nhiều hơn rất nhiều so với việc chỉ phản ứng với các incident. Dữ liệu lịch sử rất hữu ích khi người ta đang phản hồi một incident — câu hỏi "lần trước chúng ta đã làm gì?" luôn là một điểm khởi đầu tốt. Nhưng thông tin lịch sử còn hữu ích hơn rất nhiều khi nó liên quan đến các vấn đề mang tính hệ thống, định kỳ, hoặc các vấn đề rộng hơn khác có thể đang tồn tại. Việc hỗ trợ cho kiểu phân tích như vậy là một trong những chức năng quan trọng nhất của một công cụ theo dõi outage (sự cố ngừng hoạt động).
+
+Tầng dưới cùng của việc phân tích bao gồm việc đếm và các thống kê tổng hợp cơ bản phục vụ cho việc báo cáo. Các chi tiết tùy thuộc vào từng team, nhưng bao gồm các thông tin như số incident mỗi tuần/tháng/quý và số alert trên mỗi incident. Tầng tiếp theo quan trọng hơn, và dễ cung cấp: so sánh giữa các team/dịch vụ và theo thời gian để nhận diện các pattern (khuôn mẫu) cùng xu hướng ban đầu. Tầng này cho phép các team xác định liệu một mức tải alert nhất định có "bình thường" hay không, tương đối so với thành tích trong quá khứ của chính họ cũng như của các dịch vụ khác. "Đó là lần thứ ba trong tuần này" có thể là tốt hoặc xấu, nhưng việc biết được liệu "nó" trước đây từng xảy ra năm lần mỗi ngày hay năm lần mỗi tháng cho phép ta diễn giải được ý nghĩa.
+
+Bước tiếp theo trong phân tích dữ liệu là tìm ra các vấn đề rộng hơn, vốn không chỉ là những con số đếm thô mà đòi hỏi một số phân tích ngữ nghĩa. Ví dụ, việc xác định thành phần hạ tầng (infrastructure component) gây ra nhiều incident nhất, và do đó lợi ích tiềm năng từ việc tăng độ ổn định hoặc hiệu năng của thành phần này,[^2] giả định rằng có một cách đơn giản để cung cấp thông tin này song song với các bản ghi incident. Lấy một ví dụ đơn giản: các team khác nhau có những điều kiện alert đặc thù theo dịch vụ chẳng hạn như "stale data" (dữ liệu cũ) hoặc "high latency" (độ trễ cao). Cả hai điều kiện đều có thể do nghẽn mạng (network congestion) gây ra, dẫn đến các độ trễ trong việc replication (sao chép) database và cần can thiệp. Hoặc, chúng có thể vẫn nằm trong service level objective (SLO — mục tiêu mức dịch vụ) trên danh nghĩa, nhưng lại không đáp ứng được những kỳ vọng cao hơn của người dùng. Việc xem xét thông tin này trên nhiều team cho phép chúng ta nhận diện các vấn đề mang tính hệ thống và chọn ra giải pháp đúng đắn, đặc biệt nếu giải pháp đó có thể là việc đưa thêm các lỗi nhân tạo vào nhằm ngăn việc hoạt động vượt mức (over-performing).
+
+> _**Giải thích:** "Đưa thêm lỗi nhân tạo để ngăn hoạt động vượt mức" nghe có vẻ ngược đời. Ý là: nếu một dịch vụ phụ thuộc luôn chạy tốt hơn cả SLO đã cam kết của nó, người dùng (các dịch vụ khác) sẽ vô tình dựa vào mức hiệu năng cao đó. Khi nó tụt về đúng mức SLO đã hứa, mọi thứ phía trên lại "vỡ". Vì vậy đôi khi Google cố tình hạ độ tin cậy về đúng mức cam kết (ví dụ chủ động làm chậm hoặc trả lỗi có kiểm soát) để các dịch vụ phụ thuộc không hình thành kỳ vọng sai lệch._
+
+### Báo cáo và truyền đạt thông tin (Reporting and communication)
+
+Hữu dụng tức thì hơn đối với các SRE tuyến đầu là khả năng chọn ra không hay nhiều outalation và đưa các chủ đề, tag cùng các chú thích (annotation) "important" (quan trọng) của chúng vào một email gửi cho on-call engineer (kỹ sư trực ca) kế tiếp (và một danh sách cc tùy ý) nhằm bàn giao trạng thái gần đây giữa các ca trực. Đối với các buổi review (rà soát) định kỳ về các dịch vụ production (sản xuất) — vốn diễn ra hằng tuần đối với hầu hết các team — Outalator cũng hỗ trợ một "report mode" (chế độ báo cáo), trong đó các chú thích quan trọng được mở rộng nội tuyến (inline) cùng với danh sách chính nhằm cung cấp một cái nhìn tổng quan nhanh về những điểm tệ nhất (lowlight).
+
+### Những lợi ích bất ngờ (Unexpected Benefits)
+
+Việc có thể xác định rằng một alert, hoặc một loạt alert dồn dập, trùng khớp về thời điểm với một outage khác nào đó mang lại những lợi ích rõ ràng: nó làm tăng tốc độ chẩn đoán và giảm tải cho các team khác bằng cách thừa nhận rằng quả thực đang có một incident. Còn có những lợi ích không hiển nhiên khác. Lấy Bigtable làm ví dụ, nếu một dịch vụ gặp gián đoạn do một incident Bigtable rõ ràng nào đó, nhưng bạn có thể thấy rằng team SRE của Bigtable chưa được cảnh báo, thì việc cảnh báo cho team đó một cách thủ công có lẽ là một ý hay. Khả năng nhìn xuyên suốt giữa các team (cross-team visibility) được cải thiện có thể tạo ra và thực sự tạo ra một khác biệt lớn trong việc giải quyết incident, hoặc ít nhất là trong việc giảm thiểu (mitigation) incident.
+
+Một số team trên toàn công ty thậm chí đã đi xa đến mức thiết lập các cấu hình escalator (leo thang) giả: không có con người nào nhận được các notification gửi tới đó, nhưng các notification này vẫn xuất hiện trong Outalator và có thể được gắn tag, chú thích, cùng rà soát. Một ví dụ cho cách dùng theo kiểu "hệ thống lưu vết" (system of record) này là để ghi log và audit (kiểm toán) việc sử dụng các tài khoản đặc quyền (privileged account) hoặc tài khoản theo vai trò (role account) — dù phải lưu ý rằng chức năng này còn cơ bản, và được dùng cho mục đích audit kỹ thuật chứ không phải audit pháp lý. Một cách dùng khác là để ghi lại và tự động chú thích các lần chạy của những job định kỳ vốn có thể không idempotent (lũy đẳng — chạy nhiều lần cho cùng một kết quả) — ví dụ, việc tự động áp dụng các thay đổi schema từ version control (kiểm soát phiên bản) vào các hệ thống database.
+
+[^2]: Một mặt, "gây ra nhiều incident nhất" là một điểm khởi đầu tốt để giảm số lượng alert được kích hoạt và cải thiện hệ thống tổng thể. Mặt khác, chỉ số này có thể đơn thuần chỉ là một sản phẩm phụ của việc monitoring (giám sát) quá nhạy, hoặc của một nhóm nhỏ các hệ thống client (khách) hoạt động sai hoặc bản thân chúng đang chạy ngoài mức dịch vụ đã thỏa thuận. Và ở khía cạnh quan trọng nhất, riêng số lượng incident không hề cho biết gì về độ khó để sửa chữa hay mức độ nghiêm trọng của tác động.
+
+
+

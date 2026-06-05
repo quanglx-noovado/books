@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thư viện sách dịch</title>
+<link id="hljs-theme" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+<style>
+  :root{
+    --bg:#ffffff; --fg:#1b1b1f; --muted:#6b7280; --line:#e5e7eb;
+    --sidebar:#f7f7f8; --accent:#2563eb; --accent-soft:#eff4ff;
+    --code-bg:#f6f8fa; --quote-bg:#fff8e6; --quote-border:#f5c518; --maxw:780px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0f1115; --fg:#e6e6e6; --muted:#9aa0aa; --line:#2a2e37;
+    --sidebar:#15171c; --accent:#6ea8fe; --accent-soft:#1b2336;
+    --code-bg:#161a22; --quote-bg:#1d1a12; --quote-border:#caa53d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);color:var(--fg);display:flex;height:100vh;overflow:hidden}
+  /* Sidebar */
+  #sidebar{width:320px;min-width:320px;background:var(--sidebar);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;height:100vh}
+  #brand{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;justify-content:space-between}
+  #brand b{font-size:15px}
+  #bookSelect{padding:9px 10px;margin:12px 16px;width:calc(100% - 32px);border:1px solid var(--line);
+    border-radius:8px;background:var(--bg);color:var(--fg);font-size:14px}
+  #chapters{overflow-y:auto;flex:1;padding:4px 8px 24px}
+  .chap{display:block;padding:9px 12px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:13.5px;
+    line-height:1.4;cursor:pointer;border:1px solid transparent}
+  .chap:hover{background:var(--accent-soft)}
+  .chap.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+  .chap small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-top:2px}
+  /* Main */
+  #main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  #topbar{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+  #topbar .nav-btn{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);
+    cursor:pointer;font-size:13px}
+  #topbar .nav-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  #topbar .nav-btn:disabled{opacity:.4;cursor:default}
+  #crumb{flex:1;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #iconbtns{display:flex;gap:6px}
+  .icon{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer;font-size:14px}
+  #scroller{overflow-y:auto;flex:1;scroll-behavior:smooth}
+  #content{max-width:var(--maxw);margin:0 auto;padding:32px 28px 40px;line-height:1.72;font-size:16.5px}
+  #content h1{font-size:1.9em;line-height:1.25;margin:.2em 0 .6em;border-bottom:2px solid var(--line);padding-bottom:.3em}
+  #content h2{font-size:1.45em;margin:1.6em 0 .6em;border-bottom:1px solid var(--line);padding-bottom:.25em}
+  #content h3{font-size:1.2em;margin:1.3em 0 .5em}
+  #content h4{font-size:1.05em;margin:1.1em 0 .4em}
+  #content p{margin:.55em 0}
+  #content a{color:var(--accent)}
+  #content code{background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;
+    font-family:"SF Mono",Menlo,Consolas,monospace}
+  #content pre{background:var(--code-bg);padding:14px 16px;border-radius:10px;overflow-x:auto;border:1px solid var(--line)}
+  #content pre code{background:none;padding:0;font-size:.85em}
+  #content blockquote{margin:1em 0;padding:.7em 1em;background:var(--quote-bg);border-left:4px solid var(--quote-border);
+    border-radius:0 8px 8px 0}
+  #content blockquote p{margin:.3em 0}
+  #content table{border-collapse:collapse;margin:1em 0;font-size:.92em;display:block;overflow-x:auto;max-width:100%}
+  #content th,#content td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  #content th{background:var(--accent-soft)}
+  #content img{max-width:100%}
+  #content hr{border:none;border-top:1px solid var(--line);margin:1.5em 0}
+  #content ul,#content ol{padding-left:1.4em}
+  #content li{margin:.25em 0}
+  #pager{max-width:var(--maxw);margin:0 auto;padding:0 28px 60px;display:flex;justify-content:space-between;gap:12px}
+  #pager button{flex:1;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);
+    cursor:pointer;text-align:left;font-size:13.5px;max-width:48%}
+  #pager button:hover:not(:disabled){border-color:var(--accent)}
+  #pager button:disabled{opacity:.35;cursor:default}
+  #pager button .lbl{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+  #pager button.next{text-align:right}
+  #err{max-width:var(--maxw);margin:40px auto;padding:20px 24px;border:1px solid var(--quote-border);background:var(--quote-bg);border-radius:12px;line-height:1.6}
+  #err code{background:rgba(0,0,0,.08);padding:2px 7px;border-radius:5px}
+  #menuToggle{display:none}
+  @media(max-width:820px){
+    #sidebar{position:fixed;z-index:30;transform:translateX(-100%);transition:.2s;box-shadow:0 0 40px rgba(0,0,0,.3)}
+    #sidebar.open{transform:none}
+    #menuToggle{display:inline-block}
+    #content,#pager{padding-left:18px;padding-right:18px}
+  }
+</style>
+</head>
+<body>
+  <aside id="sidebar">
+    <div id="brand"><b>📚 Sách dịch</b><span id="closeSide" class="icon" style="display:none">✕</span></div>
+    <select id="bookSelect"></select>
+    <nav id="chapters"></nav>
+  </aside>
+
+  <div id="main">
+    <div id="topbar">
+      <button id="menuToggle" class="icon">☰</button>
+      <button class="nav-btn" id="prevTop">← Trước</button>
+      <button class="nav-btn" id="nextTop">Sau →</button>
+      <div id="crumb"></div>
+      <div id="iconbtns">
+        <button class="icon" id="themeBtn" title="Đổi nền sáng/tối">🌓</button>
+      </div>
+    </div>
+    <div id="scroller">
+      <article id="content"></article>
+      <div id="pager">
+        <button class="prev" id="prevBtn"><span class="lbl">← Chương trước</span><span class="t"></span></button>
+        <button class="next" id="nextBtn"><span class="lbl">Chương sau →</span><span class="t"></span></button>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+let BOOKS=[], bi=0, ci=0;
+
+const LS={
+  get(){try{return JSON.parse(localStorage.getItem('reader')||'{}')}catch{return{}}},
+  set(o){localStorage.setItem('reader',JSON.stringify(o))}
+};
+
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  $('#hljs-theme').href = t==='dark'
+    ? 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css'
+    : 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css';
+  const s=LS.get(); s.theme=t; LS.set(s);
+}
+
+function renderBookSelect(){
+  $('#bookSelect').innerHTML = BOOKS.map((b,i)=>`<option value="${i}">${b.title}</option>`).join('');
+  $('#bookSelect').value = bi;
+}
+function renderChapters(){
+  const b=BOOKS[bi];
+  $('#chapters').innerHTML = b.chapters.map((c,i)=>
+    `<a class="chap ${i===ci?'active':''}" data-i="${i}"><small>${i+1}/${b.chapters.length}</small>${c.title}</a>`
+  ).join('');
+  const act=$('#chapters .chap.active'); if(act) act.scrollIntoView({block:'nearest'});
+}
+
+async function loadChapter(i){
+  const b=BOOKS[bi]; if(i<0||i>=b.chapters.length) return;
+  ci=i; renderChapters();
+  const c=b.chapters[ci];
+  $('#crumb').textContent = `${b.title}  ·  ${c.title}`;
+  const s=LS.get(); s.book=b.id; s.chapter=ci; LS.set(s);
+  $('#prevBtn .t').textContent = ci>0 ? b.chapters[ci-1].title : '';
+  $('#nextBtn .t').textContent = ci<b.chapters.length-1 ? b.chapters[ci+1].title : '';
+  for(const id of ['#prevBtn','#nextBtn','#prevTop','#nextTop']) $(id).disabled=false;
+  if(ci===0){$('#prevBtn').disabled=true;$('#prevTop').disabled=true;}
+  if(ci===b.chapters.length-1){$('#nextBtn').disabled=true;$('#nextTop').disabled=true;}
+  try{
+    const res=await fetch(encodeURI(c.file));
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const md=await res.text();
+    $('#content').innerHTML = marked.parse(md);
+    document.querySelectorAll('#content pre code').forEach(el=>{try{hljs.highlightElement(el)}catch(e){}});
+    $('#scroller').scrollTop=0;
+    document.title = c.title;
+  }catch(e){
+    $('#content').innerHTML =
+      `<div id="err"><h3>⚠️ Không tải được nội dung</h3>
+      <p>Trình duyệt chặn đọc file cục bộ khi mở trực tiếp bằng <code>file://</code>. Hãy chạy một web server đơn giản ở thư mục dự án rồi mở qua <code>http://localhost</code>:</p>
+      <pre><code>cd /Users/pocadi/code/pocadi
+python3 -m http.server 8000</code></pre>
+      <p>Rồi mở <a href="http://localhost:8000/">http://localhost:8000/</a></p>
+      <p style="color:var(--muted)">File cần đọc: <code>${c.file}</code> — lỗi: ${e.message}</p></div>`;
+  }
+}
+
+function selectBook(i, chapter){
+  bi=i; $('#bookSelect').value=i; renderChapters(); loadChapter(chapter||0);
+}
+
+$('#bookSelect').onchange=e=>selectBook(+e.target.value,0);
+$('#chapters').onclick=e=>{const a=e.target.closest('.chap'); if(a){loadChapter(+a.dataset.i); $('#sidebar').classList.remove('open');}};
+$('#prevBtn').onclick=$('#prevTop').onclick=()=>loadChapter(ci-1);
+$('#nextBtn').onclick=$('#nextTop').onclick=()=>loadChapter(ci+1);
+$('#themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('#menuToggle').onclick=()=>$('#sidebar').classList.toggle('open');
+$('#closeSide').onclick=()=>$('#sidebar').classList.remove('open');
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT') return;
+  if(e.key==='ArrowLeft'&&!$('#prevBtn').disabled) loadChapter(ci-1);
+  if(e.key==='ArrowRight'&&!$('#nextBtn').disabled) loadChapter(ci+1);
+});
+
+(async function init(){
+  applyTheme(LS.get().theme || (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+  try{
+    const res=await fetch('books.json'); BOOKS=await res.json();
+  }catch(e){
+    $('#content').innerHTML=`<div id="err"><h3>⚠️ Không tải được books.json</h3><p>Hãy chạy <code>python3 -m http.server 8000</code> trong thư mục <code>/Users/pocadi/code/pocadi</code> rồi mở <code>http://localhost:8000/</code>.</p></div>`;
+    return;
+  }
+  marked.setOptions({gfm:true, breaks:false});
+  renderBookSelect();
+  const s=LS.get();
+  let startBook=0, startCh=0;
+  if(s.book){const idx=BOOKS.findIndex(b=>b.id===s.book); if(idx>=0){startBook=idx; startCh=Math.min(s.chapter||0, BOOKS[idx].chapters.length-1);}}
+  selectBook(startBook, startCh);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+[
+  {
+    "id": "system-design",
+    "title": "System Design Primer (karanpratapsingh)",
+    "dir": "system-design/vi",
+    "chapters": [
+      {
+        "file": "system-design/vi/chapter-1-networking/chapter-1-full.md",
+        "title": "Chapter I — Networking & Fundamentals (Bản dịch tiếng Việt) (đầy đủ)"
+      },
+      {
+        "file": "system-design/vi/chapter-1-networking/chapter-1-recall.md",
+        "title": "Chapter I — Bộ câu hỏi Active Recall (ôn tập / recall)"
+      },
+      {
+        "file": "system-design/vi/chapter-2-databases/chapter-2-full.md",
+        "title": "Chapter II — Databases (Bản dịch tiếng Việt) (đầy đủ)"
+      },
+      {
+        "file": "system-design/vi/chapter-2-databases/chapter-2-recall.md",
+        "title": "Chapter II — Bộ câu hỏi Active Recall (ôn tập / recall)"
+      },
+      {
+        "file": "system-design/vi/chapter-3-architecture/chapter-3-full.md",
+        "title": "Chapter III — Architecture & Communication (Bản dịch tiếng Việt) (đầy đủ)"
+      },
+      {
+        "file": "system-design/vi/chapter-3-architecture/chapter-3-recall.md",
+        "title": "Chapter III — Bộ câu hỏi Active Recall (ôn tập / recall)"
+      },
+      {
+        "file": "system-design/vi/chapter-4-resiliency/chapter-4-full.md",
+        "title": "Chapter IV — Resiliency, Infra & Security (Bản dịch tiếng Việt) (đầy đủ)"
+      },
+      {
+        "file": "system-design/vi/chapter-4-resiliency/chapter-4-recall.md",
+        "title": "Chapter IV — Bộ câu hỏi Active Recall (ôn tập / recall)"
+      },
+      {
+        "file": "system-design/vi/chapter-5-interviews/chapter-5-full.md",
+        "title": "Chapter V — Interview & Case Studies (Bản dịch tiếng Việt) (đầy đủ)"
+      },
+      {
+        "file": "system-design/vi/chapter-5-interviews/chapter-5-recall.md",
+        "title": "Chapter V — Bộ câu hỏi Active Recall (luyện phỏng vấn) (ôn tập / recall)"
+      }
+    ]
+  },
+  {
+    "id": "concurrency",
+    "title": "Concurrency in Go (O'Reilly)",
+    "dir": "concurrency-in-go-vi",
+    "chapters": [
+      {
+        "file": "concurrency-in-go-vi/01-introduction-to-concurrency.md",
+        "title": "Chapter 1 — An Introduction to Concurrency (Giới thiệu về Concurrency)"
+      },
+      {
+        "file": "concurrency-in-go-vi/02-modeling-your-code-csp.md",
+        "title": "Chapter 2 — Modeling Your Code: Communicating Sequential Processes (Mô hình hóa code của bạn: CSP)"
+      },
+      {
+        "file": "concurrency-in-go-vi/03-concurrency-building-blocks.md",
+        "title": "Chapter 3 — Go's Concurrency Building Blocks (Các khối xây dựng Concurrency của Go)"
+      },
+      {
+        "file": "concurrency-in-go-vi/04-concurrency-patterns.md",
+        "title": "Chapter 4 — Concurrency Patterns in Go (Các mẫu Concurrency trong Go)"
+      },
+      {
+        "file": "concurrency-in-go-vi/05-concurrency-at-scale.md",
+        "title": "Chapter 5 — Concurrency at Scale (Concurrency ở quy mô lớn)"
+      },
+      {
+        "file": "concurrency-in-go-vi/06-goroutines-and-runtime.md",
+        "title": "Chapter 6 — Goroutines and the Go Runtime (Goroutine và Go Runtime)"
+      }
+    ]
+  },
+  {
+    "id": "ddia",
+    "title": "Designing Data-Intensive Applications (Kleppmann)",
+    "dir": "ddia-vi",
+    "chapters": [
+      {
+        "file": "ddia-vi/01-reliable-scalable-maintainable.md",
+        "title": "Chapter 1 — Reliable, Scalable, and Maintainable Applications (Ứng dụng Tin cậy, Khả mở rộng và Dễ bảo trì)"
+      },
+      {
+        "file": "ddia-vi/02-data-models-query-languages.md",
+        "title": "Chapter 2 — Data Models and Query Languages (Mô hình Dữ liệu và Ngôn ngữ Truy vấn)"
+      },
+      {
+        "file": "ddia-vi/03-storage-and-retrieval.md",
+        "title": "Chapter 3 — Storage and Retrieval (Lưu trữ và Truy xuất)"
+      },
+      {
+        "file": "ddia-vi/04-encoding-and-evolution.md",
+        "title": "Chapter 4 — Encoding and Evolution (Mã hóa và Tiến hóa)"
+      },
+      {
+        "file": "ddia-vi/05-replication.md",
+        "title": "Part II — Distributed Data (Dữ liệu Phân tán)"
+      },
+      {
+        "file": "ddia-vi/06-partitioning.md",
+        "title": "Chapter 6 — Partitioning (Phân vùng)"
+      },
+      {
+        "file": "ddia-vi/07-transactions.md",
+        "title": "Chapter 7 — Transactions (Giao dịch)"
+      },
+      {
+        "file": "ddia-vi/08-trouble-with-distributed-systems.md",
+        "title": "Chapter 8 — The Trouble with Distributed Systems (Những rắc rối với Hệ thống Phân tán)"
+      },
+      {
+        "file": "ddia-vi/09-consistency-and-consensus.md",
+        "title": "Chapter 9 — Consistency and Consensus (Tính nhất quán và Đồng thuận)"
+      },
+      {
+        "file": "ddia-vi/10-batch-processing.md",
+        "title": "Chapter 10 — Batch Processing (Xử lý theo lô)"
+      },
+      {
+        "file": "ddia-vi/11-stream-processing.md",
+        "title": "Chapter 11 — Stream Processing (Xử lý luồng)"
+      },
+      {
+        "file": "ddia-vi/12-future-of-data-systems.md",
+        "title": "Chapter 12 — The Future of Data Systems (Tương lai của các Hệ thống Dữ liệu)"
+      }
+    ]
+  },
+  {
+    "id": "staff",
+    "title": "The Staff Engineer's Path (Tanya Reilly)",
+    "dir": "staff-vi",
+    "chapters": [
+      {
+        "file": "staff-vi/00-foreword.md",
+        "title": "Lời tựa (Foreword)"
+      },
+      {
+        "file": "staff-vi/00-introduction.md",
+        "title": "Lời giới thiệu (Introduction)"
+      },
+      {
+        "file": "staff-vi/01-what-would-you-say-you-do-here.md",
+        "title": "Chương 1 · \"What Would You Say You Do Here?\" (Bạn làm gì ở đây ấy nhỉ?)"
+      },
+      {
+        "file": "staff-vi/02-three-maps.md",
+        "title": "Chương 2 · Three Maps (Ba tấm bản đồ)"
+      },
+      {
+        "file": "staff-vi/03-creating-the-big-picture.md",
+        "title": "Chương 3 · Creating the Big Picture (Tạo dựng bức tranh toàn cảnh)"
+      },
+      {
+        "file": "staff-vi/04-finite-time.md",
+        "title": "Chương 4 · Finite Time (Thời gian hữu hạn)"
+      },
+      {
+        "file": "staff-vi/05-leading-big-projects.md",
+        "title": "Chương 5 · Leading Big Projects (Dẫn dắt các dự án lớn)"
+      },
+      {
+        "file": "staff-vi/06-why-have-we-stopped.md",
+        "title": "Chương 6 · Why Have We Stopped? (Vì sao chúng ta khựng lại?)"
+      },
+      {
+        "file": "staff-vi/07-youre-a-role-model-now.md",
+        "title": "Chương 7 · You're a Role Model Now (Sorry) (Giờ bạn là hình mẫu rồi — xin lỗi nhé)"
+      },
+      {
+        "file": "staff-vi/08-good-influence-at-scale.md",
+        "title": "Chương 8 · Good Influence at Scale (Ảnh hưởng tích cực ở quy mô lớn)"
+      },
+      {
+        "file": "staff-vi/09-whats-next.md",
+        "title": "Chương 9 · What's Next? (Tiếp theo là gì?)"
+      }
+    ]
+  },
+  {
+    "id": "sre",
+    "title": "Site Reliability Engineering (Google)",
+    "dir": "sre-vi",
+    "chapters": [
+      {
+        "file": "sre-vi/00-foreword.md",
+        "title": "Lời tựa (Foreword)"
+      },
+      {
+        "file": "sre-vi/00-preface.md",
+        "title": "Lời nói đầu (Preface)"
+      },
+      {
+        "file": "sre-vi/01-introduction.md",
+        "title": "Chương 1 · Introduction (Giới thiệu)"
+      },
+      {
+        "file": "sre-vi/02-production-environment.md",
+        "title": "Chương 2 · The Production Environment at Google, from the Viewpoint of an SRE (Môi trường Production tại Google — từ góc nhìn của một SRE)"
+      },
+      {
+        "file": "sre-vi/03-embracing-risk.md",
+        "title": "Chương 3 · Embracing Risk (Chấp nhận rủi ro)"
+      },
+      {
+        "file": "sre-vi/04-service-level-objectives.md",
+        "title": "Chương 4 · Service Level Objectives (SLO — Mục tiêu mức dịch vụ)"
+      },
+      {
+        "file": "sre-vi/05-eliminating-toil.md",
+        "title": "Chương 5 · Eliminating Toil (Loại bỏ Toil)"
+      },
+      {
+        "file": "sre-vi/06-monitoring-distributed-systems.md",
+        "title": "Chương 6 · Monitoring Distributed Systems (Giám sát các hệ thống phân tán)"
+      },
+      {
+        "file": "sre-vi/07-evolution-of-automation.md",
+        "title": "Chương 7 · The Evolution of Automation at Google (Sự tiến hóa của Automation tại Google)"
+      },
+      {
+        "file": "sre-vi/08-release-engineering.md",
+        "title": "Chương 8 · Release Engineering (Kỹ thuật phát hành)"
+      },
+      {
+        "file": "sre-vi/09-simplicity.md",
+        "title": "Chương 9 · Simplicity (Tính đơn giản)"
+      },
+      {
+        "file": "sre-vi/10-practical-alerting.md",
+        "title": "Phần III — Practices (Thực hành)"
+      },
+      {
+        "file": "sre-vi/11-being-on-call.md",
+        "title": "Chương 11 · Being On-Call (Trực On-Call)"
+      },
+      {
+        "file": "sre-vi/12-effective-troubleshooting.md",
+        "title": "Chương 12 · Effective Troubleshooting (Khắc phục sự cố hiệu quả)"
+      },
+      {
+        "file": "sre-vi/13-emergency-response.md",
+        "title": "Chương 13 · Emergency Response (Ứng phó khẩn cấp)"
+      },
+      {
+        "file": "sre-vi/14-managing-incidents.md",
+        "title": "Chương 14 · Managing Incidents (Quản lý sự cố)"
+      },
+      {
+        "file": "sre-vi/15-postmortem-culture.md",
+        "title": "Chương 15 · Postmortem Culture: Learning from Failure (Văn hóa Postmortem: Học từ thất bại)"
+      },
+      {
+        "file": "sre-vi/16-tracking-outages.md",
+        "title": "Chương 16 · Tracking Outages (Theo dõi sự cố ngừng dịch vụ)"
+      },
+      {
+        "file": "sre-vi/17-testing-for-reliability.md",
+        "title": "Chương 17 · Testing for Reliability (Kiểm thử để đảm bảo độ tin cậy)"
+      },
+      {
+        "file": "sre-vi/18-software-engineering-in-sre.md",
+        "title": "Chương 18 · Software Engineering in SRE (Kỹ thuật phần mềm trong SRE)"
+      }
+    ]
+  }
+]
